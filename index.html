@@ -102,10 +102,72 @@
   dialog q{display:block;font:italic 400 var(--fs-14)/1.5 var(--serif);margin-bottom:var(--sp-16);max-height:30vh;overflow:auto}
   .dlg-alt{display:flex;justify-content:flex-end;gap:var(--sp-8);margin-top:var(--sp-16)}
   .toast{position:fixed;left:50%;bottom:var(--sp-24);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:var(--sp-12) var(--sp-16);border-radius:var(--r);font-size:var(--fs-14);z-index:20}
+
+  /* Giriş + ihtiyaç ekranı */
+  .giris{min-height:100vh;display:flex;align-items:center;padding:var(--sp-24)}
+  .giris form{max-width:360px;margin:0 auto;width:100%}
+  .giris h1{font:400 var(--fs-32)/1.15 var(--serif);margin:0 0 var(--sp-8)}
+  .giris p{color:var(--muted);margin:0 0 var(--sp-32)}
+  .alan{display:flex;flex-direction:column;gap:var(--sp-4);margin-bottom:var(--sp-16)}
+  .alan label{font-size:var(--fs-14);font-weight:500;color:var(--muted)}
+  .alan input,.alan select{min-height:44px;padding:var(--sp-8) var(--sp-12);border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .ana{max-width:880px;margin:0 auto;padding:var(--sp-32) var(--sp-24) var(--sp-64)}
+  .ana-ust{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-16);flex-wrap:wrap;margin-bottom:var(--sp-32)}
+  .ana h1{font:400 var(--fs-32)/1.15 var(--serif);margin:0}
+  .ana-ust p{margin:var(--sp-8) 0 0;color:var(--muted)}
+  .paket{display:flex;align-items:center;gap:var(--sp-8);flex-wrap:wrap}
+  .paket select{min-height:44px;padding:0 var(--sp-12);border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+  .paket small{color:var(--muted);font-size:var(--fs-12)}
+  .ihtiyaclar{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--sp-12)}
+  .ihtiyac{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-4);text-align:left;padding:var(--sp-16);min-height:96px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);cursor:pointer;transition:border-color .15s ease-out}
+  .ihtiyac:hover{border-color:var(--accent)}
+  .ihtiyac b{font:600 var(--fs-20)/1.2 var(--serif)}
+  .ihtiyac span{font-size:var(--fs-14);color:var(--muted)}
+  .ihtiyac.kilit{background:transparent;border-style:dashed;cursor:not-allowed}
+  .ihtiyac.kilit b{color:var(--muted)}
+  .ihtiyac .rozet{font-size:var(--fs-12);font-weight:600;color:var(--accent)}
+  .sonuclar{margin-top:var(--sp-32)}
+  .sonuclar h2{font:400 var(--fs-24)/1.2 var(--serif);margin:0 0 var(--sp-4)}
+  .kart{padding:var(--sp-24) 0;border-bottom:1px solid var(--line)}
+  .kart h3{font:600 var(--fs-16)/1.4 var(--sans);margin:0 0 var(--sp-8);color:var(--accent)}
+  .kart .yazi{font:400 calc(var(--okuma)*.9)/var(--satir) var(--serif);max-width:62ch}
+  .kart .yazi p{margin:0 0 .6em}
+  .kart .yazi b{background:var(--mark);font-weight:400}
+  .kart .alt{display:flex;gap:var(--sp-16);margin-top:var(--sp-8)}
+  .kart .alt button{min-height:44px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:500}
+  .geri{border:0;background:none;color:var(--accent);cursor:pointer;min-height:44px;padding:0;font-weight:500}
   @media (max-width:600px){ article{padding:var(--sp-32) var(--sp-16) 40vh} article p{text-align:left} }
 </style>
 </head>
 <body>
+
+
+<!-- Giriş -->
+<section class="giris" id="giris" hidden>
+  <form id="girisForm" novalidate>
+    <h1>Okuma Odası</h1>
+    <p>Devam etmek için giriş yapın.</p>
+    <div class="alan"><label for="gU">Kullanıcı adı</label><input id="gU" autocomplete="username" autocapitalize="none"></div>
+    <div class="alan"><label for="gP">Şifre</label><input id="gP" type="password" autocomplete="current-password"></div>
+    <div class="err" id="gErr" role="alert"></div>
+    <button class="btn main" style="width:100%;margin-top:var(--sp-8)">Giriş yap</button>
+  </form>
+</section>
+
+<!-- İhtiyaç ekranı -->
+<section class="ana" id="ana" hidden>
+  <div class="ana-ust">
+    <div><h1>Neye ihtiyacın var?</h1><p>Bir konu seç, kitaptaki ilgili dua, esma ve uygulamalar gelsin.</p></div>
+    <div class="paket">
+      <label for="paketSec" class="small" style="font-size:var(--fs-14);color:var(--muted)">Paket</label>
+      <select id="paketSec"></select>
+      <button class="geri" id="okuBtn">Kitabı oku</button>
+      <button class="geri" id="cikisBtn" style="color:var(--muted)">Çıkış</button>
+    </div>
+  </div>
+  <div class="ihtiyaclar" id="ihtiyaclar"></div>
+  <div class="sonuclar" id="sonuclar" hidden></div>
+</section>
 
 <!-- Kitap yok -->
 <section class="start" id="start" hidden>
@@ -130,6 +192,7 @@
 <div id="okuyucu" hidden>
   <div class="top" id="top">
     <div class="in">
+      <button class="ic" id="anaBtn" aria-label="İhtiyaç ekranına dön">İhtiyaçlar</button>
       <button class="ic" data-ac="icindekiler" aria-label="İçindekiler">İçindekiler</button>
       <div class="title"><span id="kAd"></span><small id="kYer"></small></div>
       <button class="ic" data-ac="ara" aria-label="Kitapta ara">Ara</button>
@@ -327,7 +390,7 @@ drop.addEventListener('drop',e=>dosyaAl(e.dataTransfer.files[0]));
 let toplamUzun=0, kumulatif=[];
 function ac(k, n){
   kitap=k; notlar=n||[];
-  $('#start').hidden=true; $('#okuyucu').hidden=false;
+  $('#start').hidden=true;
   $('#kAd').textContent=k.ad; $('#cAd').textContent=k.ad; document.title=k.ad+' · Okuma Odası';
   let t=0; kumulatif=k.bloklar.map(b=>{ const o=t; t+=b.s.length; return o; }); toplamUzun=t;
   let ilkP=true;
@@ -335,8 +398,7 @@ function ac(k, n){
     const c = ilkP ? ' class="ilk"' : ''; ilkP=false; return `<p data-i="${i}"${c}>${esc(b.s)}</p>`; }).join('') + '<p class="son">Kitabın sonu</p>';
   notlar.forEach(n=>isaretle(n.i));
   icindekilerCiz();
-  const kon = +(localStorage.getItem('oo_konum')||0);
-  requestAnimationFrame(()=>{ git(kon,false); ilerleme(); });
+  anaGoster();
 }
 const blokEl = i => $('#metin').querySelector(`[data-i="${i}"]`);
 function git(i, yumusak=true){ const el=blokEl(i); if(!el) return; const y=el.getBoundingClientRect().top+scrollY-($('#top').offsetHeight+16); scrollTo({top:Math.max(0,y),behavior:yumusak?'smooth':'auto'}); }
@@ -350,7 +412,7 @@ const yuzde = i => toplamUzun ? Math.round(kumulatif[i]/toplamUzun*100) : 0;
 function mevcutBolum(i){ for(let j=i;j>=0;j--) if(kitap.bloklar[j].t==='h') return j; return -1; }
 let sonY=0, ilerSira=null;
 function ilerleme(){
-  if(!kitap) return;
+  if(!kitap || $('#okuyucu').hidden) return;
   const i=konumAl(), oran = scrollY / Math.max(1, document.documentElement.scrollHeight-innerHeight);
   $('#progI').style.width=(Math.min(1,oran)*100)+'%';
   const b=mevcutBolum(i);
@@ -462,11 +524,102 @@ $('#degistir').onclick=async()=>{
   await kv('del','kitap'); await kv('del','notlar'); localStorage.removeItem('oo_konum'); location.reload();
 };
 
+
+/* ---------- giriş ---------- */
+const GIRIS='1d132f4e42c68536d051e7837265666b0c8ab59faf94f2473156667dc9060210';
+async function sha(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+$('#girisForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const u=$('#gU').value.trim().toLocaleLowerCase('tr'), p=$('#gP').value;
+  if(!u||!p){ $('#gErr').textContent='Kullanıcı adı ve şifreyi yazın.'; return; }
+  if(await sha(u+':'+p)===GIRIS){ localStorage.setItem('oo_oturum',GIRIS); $('#giris').hidden=true; baslat(); }
+  else { $('#gErr').textContent='Kullanıcı adı ya da şifre yanlış.'; $('#gP').value=''; $('#gP').focus(); }
+});
+$('#cikisBtn').onclick=()=>{ localStorage.removeItem('oo_oturum'); location.reload(); };
+
+/* ---------- ihtiyaçlar ve paketler ---------- */
+const PAKETLER=[
+  {id:'baslangic', ad:'Başlangıç'},
+  {id:'standart', ad:'Standart'},
+  {id:'premium', ad:'Premium'}
+];
+const SIRA={baslangic:0,standart:1,premium:2};
+const IHTIYAC=[
+  {id:'para', ad:'Para ve bereket', alt:'Rızık, kazanç, bolluk', paket:'baslangic', k:['rızık','rızk','rizik','bereket','para(?!graf|lel|şüt|met|zit|nte)','zengin','kazanç','bolluk','geçim','fakir','servet','mal ']},
+  {id:'huzur', ad:'Huzur ve ferahlık', alt:'Sıkıntı, keder, kalp darlığı', paket:'baslangic', k:['huzur','sıkıntı','keder','gam ','dert','ferah','üzüntü','kalp darl','göğüs darl','teselli','sükûn','sukun']},
+  {id:'sifa', ad:'Sağlık ve şifa', alt:'Hastalık, ağrı, şifa', paket:'baslangic', k:['şifa','hastalık','hasta','ağrı','sağlık','derman','iyileş','tedavi']},
+  {id:'evlilik', ad:'Evlilik ve sevgi', alt:'Kısmet, eş, muhabbet', paket:'standart', k:['evlilik','evlen','nikâh','nikah','kısmet','eşine','eşi ','sevgi','muhabbet','aşk','sevdiğ','vedud','vedûd']},
+  {id:'nazar', ad:'Nazar ve korunma', alt:'Göz, haset, kötülükten korunma', paket:'standart', k:['nazar','haset','kem göz','büyü','sihir','korun','muhafaza','şerr','kötülük','cin','muska','hıfz']},
+  {id:'is', ad:'İş ve kısmet', alt:'İş bulma, ticaret, terfi', paket:'standart', k:['ticaret','iş bul','işe gir','işsiz','dükkân','dükkan','terfi','kazanç kapı','kapıları aç','işlerin','işi rast','rast gel']},
+  {id:'borc', ad:'Borçtan kurtulma', alt:'Borç, darlık', paket:'premium', k:['borç','borc','darlık','ödeye','sıkışık']},
+  {id:'aile', ad:'Aile ve evlat', alt:'Çocuk, hamilelik, aile huzuru', paket:'premium', k:['evlat','çocuk','hamile','gebe','doğum','aile','ana baba','anne','yuva']},
+  {id:'sinav', ad:'Sınav ve hafıza', alt:'İmtihan, ezber, zihin açıklığı', paket:'premium', k:['sınav','imtihan','hafıza','ezber','ilim','zihin','öğren','okuma']},
+  {id:'hacet', ad:'Dilek ve hacet', alt:'Dileklerin kabulü', paket:'premium', k:['hacet','dilek','murad','muradı','dua kabul','kabul ol','isteğ']},
+  {id:'tovbe', ad:'Tövbe ve af', alt:'Bağışlanma, istiğfar', paket:'premium', k:['tövbe','tevbe','istiğfar','bağışla','af ','affet','günah']},
+  {id:'esma', ad:'Esmalar', alt:'İlahi isimler ve okunuşları', paket:'premium', k:['esma','esmâ','ya vedud','yâ vedûd','ya rezzak','ya fettah','zikr','adet','kere oku','defa oku']}
+];
+let paket = localStorage.getItem('oo_paket') || 'premium';
+$('#paketSec').innerHTML = PAKETLER.map(p=>`<option value="${p.id}">${p.ad} (${IHTIYAC.filter(i=>SIRA[i.paket]<=SIRA[p.id]).length} konu)</option>`).join('');
+$('#paketSec').onchange = e => { paket=e.target.value; localStorage.setItem('oo_paket',paket); $('#sonuclar').hidden=true; ihtiyacCiz(); };
+const acik = i => SIRA[i.paket] <= SIRA[paket];
+function ihtiyacCiz(){
+  $('#paketSec').value=paket;
+  $('#ihtiyaclar').innerHTML = IHTIYAC.map(i=> acik(i)
+    ? `<button class="ihtiyac" data-ih="${i.id}"><b>${esc(i.ad)}</b><span>${esc(i.alt)}</span></button>`
+    : `<button class="ihtiyac kilit" data-kilit="${i.id}" aria-disabled="true"><b>${esc(i.ad)}</b><span>${esc(i.alt)}</span><span class="rozet">${PAKETLER.find(p=>p.id===i.paket).ad} pakette açılır</span></button>`).join('');
+}
+$('#ihtiyaclar').onclick = e => {
+  const a=e.target.closest('[data-ih]'), k=e.target.closest('[data-kilit]');
+  if(k){ const i=IHTIYAC.find(x=>x.id===k.dataset.kilit); toast(`"${i.ad}" ${PAKETLER.find(p=>p.id===i.paket).ad} paketinde açılır`); return; }
+  if(a) ihtiyacAc(IHTIYAC.find(x=>x.id===a.dataset.ih));
+};
+const reCache=new Map();
+const kRe = w => { if(!reCache.has(w)) reCache.set(w, new RegExp('(?<![a-zçğıöşüâîû])'+w.trim(),'g')); const r=reCache.get(w); r.lastIndex=0; return r; };
+function puanla(metin, kelimeler){ const t=trLow(metin); let p=0; for(const w of kelimeler) p+=(t.match(kRe(w))||[]).length; return p; }
+function vurgula(s, kelimeler){
+  let h=esc(s); const t=trLow(s), aralik=[];
+  kelimeler.forEach(w=>{ for(const m of t.matchAll(kRe(w))) aralik.push([m.index,m.index+m[0].length]); });
+  if(!aralik.length) return h; aralik.sort((a,b)=>a[0]-b[0]); let o='',son=0;
+  aralik.forEach(([a,b])=>{ if(a<son) return; o+=esc(s.slice(son,a))+'<b>'+esc(s.slice(a,b))+'</b>'; son=b; });
+  return o+esc(s.slice(son));
+}
+function ihtiyacAc(ih){
+  const B=kitap.bloklar, sonuc=[];
+  // 1) başlığı konuyla ilgili bölümler
+  B.forEach((b,i)=>{ if(b.t!=='h') return; const ph=puanla(b.s,ih.k); if(!ph) return;
+    const icerik=[]; for(let j=i+1;j<B.length&&B[j].t!=='h'&&icerik.length<8;j++) icerik.push(j);
+    sonuc.push({bas:b.s, i, bloklar:icerik, puan:ph*10+icerik.reduce((a,j)=>a+puanla(B[j].s,ih.k),0)}); });
+  // 2) metin içinde konu geçen paragraflar (+ ardından gelen 2 paragraf: dua/uygulama genelde devamında)
+  const kullanildi=new Set(sonuc.flatMap(x=>x.bloklar));
+  B.forEach((b,i)=>{ if(b.t!=='p'||kullanildi.has(i)) return; const p=puanla(b.s,ih.k); if(!p) return;
+    const ic=[i]; for(let j=i+1;j<B.length&&B[j].t==='p'&&ic.length<3;j++) ic.push(j);
+    ic.forEach(j=>kullanildi.add(j));
+    let h=-1; for(let j=i;j>=0;j--) if(B[j].t==='h'){ h=j; break; }
+    sonuc.push({bas:h>=0?B[h].s:'Kitaptan', i, bloklar:ic, puan:p}); });
+  sonuc.sort((a,b)=>b.puan-a.puan);
+  const S=$('#sonuclar'); S.hidden=false;
+  S.innerHTML = `<button class="geri" id="sGeri">← Tüm konular</button><h2>${esc(ih.ad)}</h2>
+    <p class="muted small" style="color:var(--muted);margin:0 0 var(--sp-8)">${sonuc.length ? `Kitapta bu konuyla ilgili ${sonuc.length} yer bulundu. En ilgili olanlar üstte.` : ''}</p>` +
+    (sonuc.length ? sonuc.slice(0,40).map(r=>`<div class="kart"><h3>${esc(r.bas)}</h3><div class="yazi">${r.bloklar.map(j=>`<p>${vurgula(B[j].s,ih.k)}</p>`).join('')}</div>
+      <div class="alt"><button data-oku="${r.bloklar[0]??r.i}">Kitapta bu sayfayı aç</button></div></div>`).join('')
+      : '<p class="bos">Kitapta bu konuyla ilgili bir bölüm bulunamadı. Başka bir konu deneyin.</p>');
+  $('#sGeri').onclick=()=>{ S.hidden=true; $('#ihtiyaclar').scrollIntoView({behavior:'smooth'}); };
+  S.scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('#sonuclar').addEventListener('click',e=>{ const o=e.target.dataset.oku; if(o!==undefined) okuyucuGoster(+o); });
+function anaGoster(){ $('#okuyucu').hidden=true; $('#ana').hidden=false; ihtiyacCiz(); scrollTo(0,0); }
+function okuyucuGoster(i){
+  $('#ana').hidden=true; $('#okuyucu').hidden=false;
+  requestAnimationFrame(()=>{ git(i ?? +(localStorage.getItem('oo_konum')||0), false); ilerleme(); });
+}
+$('#okuBtn').onclick=()=>okuyucuGoster();
+$('#anaBtn').onclick=()=>anaGoster();
+
 /* ---------- başlat ---------- */
-(async()=>{
+async function baslat(){
   try{ const k=await kv('get','kitap'); if(k){ ac(k, await kv('get','notlar')||[]); return; } }catch(e){ console.error(e); }
   $('#start').hidden=false;
-})();
+}
+if(localStorage.getItem('oo_oturum')===GIRIS) baslat(); else { $('#giris').hidden=false; $('#gU').focus(); }
 </script>
 </body>
 </html>
