@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4EFE6">
+<title>Okuma Odası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Yön: sessiz bir okuma odası — kâğıt rengi zemin, mürekkep koyusu yazı, tek vurgu toprak kırmızısı, serif metin. */
+  :root{
+    --bg:#F4EFE6; --panel:#FBF8F2; --text:#22201C; --muted:#6A6258; --line:#E2D9CA; --accent:#9A3B26; --mark:rgba(214,160,60,.35);
+    --sp-4:4px; --sp-8:8px; --sp-12:12px; --sp-16:16px; --sp-24:24px; --sp-32:32px; --sp-48:48px; --sp-64:64px;
+    --fs-12:12px; --fs-14:14px; --fs-16:16px; --fs-20:20px; --fs-24:24px; --fs-32:32px;
+    --r:6px; --r-full:999px;
+    --serif:"Literata", Georgia, serif; --sans:"Instrument Sans", system-ui, sans-serif;
+    --okuma:19px; --satir:1.7;
+  }
+  [data-tema="sepya"]{--bg:#EFE3CC; --panel:#F6ECD8; --text:#3B2E1E; --muted:#6E5C45; --line:#DCCBAA; --accent:#8C3A1F}
+  [data-tema="gece"]{--bg:#16181B; --panel:#1E2125; --text:#D8D2C6; --muted:#9A948A; --line:#2E3237; --accent:#E08A6A; --mark:rgba(224,138,106,.28)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font:400 var(--fs-16)/1.5 var(--sans);-webkit-font-smoothing:antialiased;transition:background .2s ease-out,color .2s ease-out}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  [hidden]{display:none!important}
+  .btn{min-height:44px;padding:0 var(--sp-16);border-radius:var(--r);border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500}
+  .btn:hover{border-color:var(--accent)}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ic{min-width:44px;min-height:44px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:500;padding:0 var(--sp-8);border-radius:var(--r)}
+  .ic:hover{color:var(--text)}
+
+  /* Başlangıç */
+  .start{min-height:100vh;display:flex;align-items:center;padding:var(--sp-24)}
+  .start > div{max-width:520px;margin:0 auto;width:100%}
+  .start h1{font:400 var(--fs-32)/1.15 var(--serif);margin:0 0 var(--sp-16)}
+  .start p{color:var(--muted);margin:0 0 var(--sp-24);max-width:60ch}
+  .drop{display:flex;flex-direction:column;gap:var(--sp-8);padding:var(--sp-32) var(--sp-24);border:1px dashed var(--muted);border-radius:var(--r);cursor:pointer;background:var(--panel)}
+  .drop b{font-weight:600}
+  .drop span{color:var(--muted);font-size:var(--fs-14)}
+  .drop.over{border-color:var(--accent)}
+  .bar{height:4px;background:var(--line);border-radius:var(--r-full);overflow:hidden;margin-top:var(--sp-16)}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s ease-out}
+  .err{color:var(--accent);font-size:var(--fs-14);margin-top:var(--sp-12)}
+  .fine{font-size:var(--fs-12);color:var(--muted);margin-top:var(--sp-32)}
+
+  /* Okuma ekranı */
+  .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);transition:transform .2s ease-out}
+  .top.gizli{transform:translateY(-100%)}
+  .top .in{display:flex;align-items:center;gap:var(--sp-4);max-width:960px;margin:0 auto;padding:0 var(--sp-8)}
+  .top .title{flex:1;min-width:0;font:400 var(--fs-14)/1.3 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 var(--sp-8)}
+  .top .title small{display:block;font-family:var(--sans);color:var(--muted);font-size:var(--fs-12)}
+  .prog{height:2px;background:var(--line)} .prog i{display:block;height:100%;width:0;background:var(--accent)}
+
+  article{max-width:34em;margin:0 auto;padding:var(--sp-48) var(--sp-24) 40vh;font:400 var(--okuma)/var(--satir) var(--serif);hyphens:auto;-webkit-hyphens:auto}
+  article p{margin:0;text-indent:1.5em;text-align:justify}
+  article h2 + p, article .ilk{text-indent:0}
+  article h2{font:600 calc(var(--okuma)*1.15)/1.3 var(--serif);margin:3em 0 1.5em;text-align:left;letter-spacing:.01em}
+  article h2:first-child{margin-top:0}
+  article mark{background:var(--mark);color:inherit;border-radius:2px;cursor:pointer}
+  article mark.not{box-shadow:inset 0 -2px 0 var(--accent)}
+  .son{margin-top:var(--sp-64);text-align:center;color:var(--muted);font:400 var(--fs-14) var(--sans)}
+
+  /* Çekmece */
+  .perde{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:9}
+  .cekmece{position:fixed;top:0;bottom:0;right:0;width:min(400px,100vw);background:var(--panel);z-index:10;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+  .cekmece header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-8) var(--sp-8) var(--sp-8) var(--sp-24);border-bottom:1px solid var(--line)}
+  .cekmece header h3{margin:0;font:600 var(--fs-16) var(--sans)}
+  .sekmeler{display:flex;gap:var(--sp-4);padding:0 var(--sp-16);border-bottom:1px solid var(--line)}
+  .sekmeler button{min-height:44px;padding:0 var(--sp-8);border:0;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+  .sekmeler button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+  .govde{flex:1;overflow-y:auto;padding:var(--sp-16) var(--sp-24) var(--sp-32)}
+  .liste{list-style:none;margin:0;padding:0}
+  .liste li button{display:flex;justify-content:space-between;gap:var(--sp-12);width:100%;text-align:left;border:0;background:none;cursor:pointer;padding:var(--sp-12) 0;min-height:44px;border-bottom:1px solid var(--line);font:400 var(--fs-14)/1.4 var(--serif)}
+  .liste li button:hover{color:var(--accent)}
+  .liste li button.simdi{color:var(--accent);font-weight:600}
+  .liste .yuzde{font:400 var(--fs-12) var(--sans);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sonuc{font:400 var(--fs-14)/1.5 var(--serif)} .sonuc b{background:var(--mark);font-weight:400}
+  .not-kart{padding:var(--sp-12) 0;border-bottom:1px solid var(--line)}
+  .not-kart q{display:block;font:italic 400 var(--fs-14)/1.5 var(--serif);cursor:pointer}
+  .not-kart p{margin:var(--sp-8) 0 0;font-size:var(--fs-14)}
+  .not-kart .alt{display:flex;gap:var(--sp-8);margin-top:var(--sp-4)}
+  .not-kart .alt button{min-height:32px;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-size:var(--fs-12);font-weight:500}
+  .bos{color:var(--muted);font-size:var(--fs-14);padding:var(--sp-24) 0}
+  .ayar{margin-bottom:var(--sp-24)}
+  .ayar label{display:block;font-size:var(--fs-14);color:var(--muted);margin-bottom:var(--sp-8);font-weight:500}
+  .secim{display:flex;gap:var(--sp-8)}
+  .secim button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:var(--r);cursor:pointer}
+  .secim button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+  input[type=search],textarea{width:100%;min-height:44px;padding:var(--sp-8) var(--sp-12);border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+  input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+
+  /* Seçim menüsü */
+  .secmenu{position:absolute;z-index:8;display:flex;gap:var(--sp-4);background:var(--text);color:var(--bg);border-radius:var(--r);padding:var(--sp-4);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .secmenu button{min-height:40px;border:0;background:none;color:inherit;padding:0 var(--sp-12);cursor:pointer;font-weight:500;border-radius:4px}
+  .secmenu button:hover{background:rgba(255,255,255,.12)}
+  dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--text);padding:var(--sp-24);width:min(440px,calc(100vw - 32px))}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  dialog q{display:block;font:italic 400 var(--fs-14)/1.5 var(--serif);margin-bottom:var(--sp-16);max-height:30vh;overflow:auto}
+  .dlg-alt{display:flex;justify-content:flex-end;gap:var(--sp-8);margin-top:var(--sp-16)}
+  .toast{position:fixed;left:50%;bottom:var(--sp-24);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:var(--sp-12) var(--sp-16);border-radius:var(--r);font-size:var(--fs-14);z-index:20}
+  @media (max-width:600px){ article{padding:var(--sp-32) var(--sp-16) 40vh} article p{text-align:left} }
+</style>
+</head>
+<body>
+
+<!-- Kitap yok -->
+<section class="start" id="start" hidden>
+  <div>
+    <h1>Okuma Odası</h1>
+    <p>Kitabın PDF dosyasını bir kez seçin. Kitap yalnız bu cihazda saklanır, internete yüklenmez. Sonraki açılışlarda kaldığınız yerden devam edersiniz.</p>
+    <label class="drop" id="drop">
+      <b>PDF dosyasını seçin</b>
+      <span>ya da buraya sürükleyin</span>
+      <input type="file" id="dosya" accept="application/pdf,.pdf" hidden>
+    </label>
+    <div id="isleniyor" hidden>
+      <p style="margin:var(--sp-24) 0 0" id="durum">Kitap hazırlanıyor…</p>
+      <div class="bar"><i id="barI"></i></div>
+    </div>
+    <div class="err" id="hata" role="alert"></div>
+    <p class="fine">Deneme içindir. Kitap dosyası bu cihazın dışına çıkmaz.</p>
+  </div>
+</section>
+
+<!-- Okuyucu -->
+<div id="okuyucu" hidden>
+  <div class="top" id="top">
+    <div class="in">
+      <button class="ic" data-ac="icindekiler" aria-label="İçindekiler">İçindekiler</button>
+      <div class="title"><span id="kAd"></span><small id="kYer"></small></div>
+      <button class="ic" data-ac="ara" aria-label="Kitapta ara">Ara</button>
+      <button class="ic" data-ac="notlar" aria-label="Notlar">Notlar</button>
+      <button class="ic" data-ac="ayarlar" aria-label="Görünüm ayarları">Aa</button>
+    </div>
+    <div class="prog"><i id="progI"></i></div>
+  </div>
+  <article id="metin"></article>
+</div>
+
+<div class="perde" id="perde" hidden></div>
+<aside class="cekmece" id="cekmece" hidden aria-label="Kitap menüsü">
+  <header><h3 id="cAd">Kitap</h3><button class="ic" id="kapat" aria-label="Kapat">Kapat</button></header>
+  <div class="sekmeler" role="tablist">
+    <button role="tab" data-s="icindekiler">İçindekiler</button>
+    <button role="tab" data-s="ara">Ara</button>
+    <button role="tab" data-s="notlar">Notlar</button>
+    <button role="tab" data-s="ayarlar">Ayarlar</button>
+  </div>
+  <div class="govde">
+    <div data-p="icindekiler"><ul class="liste" id="icList"></ul></div>
+    <div data-p="ara">
+      <input type="search" id="araQ" placeholder="Kelime ya da cümle yazın" aria-label="Kitapta ara">
+      <p class="bos" id="araSay" style="padding:var(--sp-8) 0"></p>
+      <ul class="liste" id="araList"></ul>
+    </div>
+    <div data-p="notlar"><div id="notList"></div></div>
+    <div data-p="ayarlar">
+      <div class="ayar"><label>Tema</label>
+        <div class="secim" id="temaSec"><button data-v="gunduz">Gündüz</button><button data-v="sepya">Sepya</button><button data-v="gece">Gece</button></div></div>
+      <div class="ayar"><label for="boyut">Yazı boyutu: <span id="boyutV"></span></label><input type="range" id="boyut" min="15" max="28" step="1"></div>
+      <div class="ayar"><label for="satir">Satır aralığı: <span id="satirV"></span></label><input type="range" id="satir" min="1.4" max="2.1" step="0.1"></div>
+      <div class="ayar"><label>Kitap</label>
+        <button class="btn" id="degistir">Başka kitap aç</button>
+        <p class="bos" style="padding:var(--sp-8) 0 0">Kitap ve notlar bu cihazdan silinir.</p></div>
+    </div>
+  </div>
+</aside>
+
+<div class="secmenu" id="secmenu" hidden>
+  <button id="cizBtn">Altını çiz</button><button id="notBtn">Not ekle</button>
+</div>
+
+<dialog id="notDlg">
+  <form method="dialog" id="notForm">
+    <q id="notAlinti"></q>
+    <label for="notMetin" style="display:block;font-size:var(--fs-14);color:var(--muted);margin-bottom:var(--sp-8)">Notunuz</label>
+    <textarea id="notMetin" rows="4"></textarea>
+    <div class="dlg-alt"><button class="btn" value="iptal" type="button" id="notIptal">Vazgeç</button><button class="btn main" value="ok" id="notKaydet">Notu kaydet</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script type="module">
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2400); };
+const trLow = s => s.toLocaleLowerCase('tr');
+
+/* ---------- IndexedDB ---------- */
+const idb = new Promise((res,rej)=>{ const r=indexedDB.open('okuma-odasi',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const kv = async (yol, ...a) => { const db=await idb; return new Promise((res,rej)=>{ const tx=db.transaction('kv',yol==='get'?'readonly':'readwrite'); const st=tx.objectStore('kv');
+  const r = yol==='get'?st.get(a[0]):yol==='put'?st.put(a[1],a[0]):st.delete(a[0]); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); };
+
+/* ---------- ayarlar ---------- */
+const ayar = Object.assign({tema:'gunduz',boyut:19,satir:1.7}, JSON.parse(localStorage.getItem('oo_ayar')||'{}'));
+function ayarUygula(){
+  document.documentElement.dataset.tema = ayar.tema;
+  document.documentElement.style.setProperty('--okuma', ayar.boyut+'px');
+  document.documentElement.style.setProperty('--satir', ayar.satir);
+  $$('#temaSec button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===ayar.tema));
+  $('#boyut').value=ayar.boyut; $('#boyutV').textContent=ayar.boyut+' px';
+  $('#satir').value=ayar.satir; $('#satirV').textContent=String(ayar.satir).replace('.',',');
+  $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#F4EFE6';
+  localStorage.setItem('oo_ayar', JSON.stringify(ayar));
+}
+$('#temaSec').onclick = e => { if(e.target.dataset.v){ ayar.tema=e.target.dataset.v; ayarUygula(); } };
+$('#boyut').oninput = e => { const b=konumAl(); ayar.boyut=+e.target.value; ayarUygula(); git(b,false); };
+$('#satir').oninput = e => { const b=konumAl(); ayar.satir=+e.target.value; ayarUygula(); git(b,false); };
+ayarUygula();
+
+/* ---------- PDF → metin ---------- */
+async function pdfOku(dosya){
+  const pdfjs = await import(PDFJS+'pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS+'pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({data: await dosya.arrayBuffer()}).promise;
+  const sayfalar = [];
+  for(let i=1;i<=doc.numPages;i++){
+    const s = await doc.getPage(i), tc = await s.getTextContent(), vp = s.getViewport({scale:1});
+    const satirlar = [];
+    for(const it of tc.items){
+      if(!('str' in it)) continue;
+      const x=it.transform[4], y=it.transform[5], h=Math.hypot(it.transform[2],it.transform[3])||it.height||10;
+      let son = satirlar[satirlar.length-1];
+      if(son && Math.abs(son.y-y) < h*0.5){ // aynı satır
+        const bosluk = x - son.xs; son.s += (bosluk > h*0.15 && !son.s.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str; son.xs = x + (it.width||0);
+      } else if(it.str.trim() || son) {
+        if(!it.str.trim() && son) { son.s += ' '; continue; }
+        satirlar.push({s:it.str, x, y, h, xs:x+(it.width||0)});
+      }
+      if(it.hasEOL && son) son.eol = true;
+    }
+    sayfalar.push({satirlar: satirlar.map(l=>({...l, s:l.s.replace(/\s+/g,' ').trim()})).filter(l=>l.s), H: vp.height, W: vp.width});
+    if(i%5===0||i===doc.numPages){ $('#barI').style.width=(i/doc.numPages*85)+'%'; $('#durum').textContent=`Sayfa okunuyor: ${i} / ${doc.numPages}`; await new Promise(r=>setTimeout(r)); }
+  }
+  let outline=[]; try{ outline = await doc.getOutline() || []; }catch{}
+  const meta = await doc.getMetadata().catch(()=>({}));
+  return {sayfalar, outline, metaBaslik: meta?.info?.Title || ''};
+}
+
+const anahtar = s => trLow(s).replace(/\d+/g,'#').replace(/\s+/g,' ').trim();
+const BASLIK_RE = /^((\d+|[IVXLC]+)\.?\s*(bölüm)?|(birinci|ikinci|üçüncü|dördüncü|beşinci|altıncı|yedinci|sekizinci|dokuzuncu|onuncu|on\s?\S+|yirminci|yirmi\s?\S+|otuzuncu)\s+bölüm|bölüm\s+\S+|önsöz|sonsöz|giriş|son|epilog|prolog|teşekkür|ithaf)$/i;
+function kitapKur({sayfalar, metaBaslik}){
+  const N = sayfalar.length;
+  // tekrar eden üst/alt bilgileri bul (kitap adı, yazar, sayfa no)
+  const say = new Map();
+  sayfalar.forEach(p=>{ const uc=[...p.satirlar.slice(0,2), ...p.satirlar.slice(-2)]; new Set(uc.map(l=>anahtar(l.s))).forEach(k=>say.set(k,(say.get(k)||0)+1)); });
+  const tekrar = k => N>=6 && (say.get(k)||0) >= Math.max(3, N*0.15);
+  // gövde yazı boyu ve sol kenar
+  const hler=[], xler=[];
+  sayfalar.forEach(p=>p.satirlar.forEach(l=>{ if(l.s.length>40){ hler.push(Math.round(l.h*10)/10); xler.push(Math.round(l.x)); } }));
+  const mod = a => { const m=new Map(); a.forEach(v=>m.set(v,(m.get(v)||0)+1)); return +[...m].sort((a,b)=>b[1]-a[1])[0]?.[0]||0; };
+  const govH = mod(hler)||10, solX = mod(xler)||0;
+  const bloklar = []; let par = null;
+  const bitir = () => { if(par && par.s.trim()) bloklar.push(par); par=null; };
+  sayfalar.forEach((p,pi)=>{
+    const L = p.satirlar.filter((l,i,a)=>{
+      if(/^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.s)) return false;            // sayfa numarası
+      if((i<2||i>=a.length-2) && tekrar(anahtar(l.s)) && !BASLIK_RE.test(l.s.replace(/[.:]$/,'')) && !(l.h>govH*1.2)) return false; // üst/alt bilgi
+      return true;
+    });
+    // satır aralığı
+    const araliklar=[]; for(let i=1;i<L.length;i++){ const d=L[i-1].y-L[i].y; if(d>0) araliklar.push(Math.round(d)); }
+    const satirAra = mod(araliklar) || govH*1.4;
+    L.forEach((l,i)=>{
+      const once = L[i-1], buyuk = l.h > govH*1.2, kisa = l.s.length < 60;
+      const baslik = kisa && (buyuk || (BASLIK_RE.test(l.s.replace(/[.:]$/,'')) )) && !/[,;]$/.test(l.s);
+      if(baslik){
+        bitir();
+        const onceki = bloklar[bloklar.length-1];
+        if(onceki && onceki.t==='h' && onceki.sayfa===pi && onceki.s.length<40) onceki.s += ' · '+l.s; // "1. BÖLÜM" + başlık
+        else bloklar.push({t:'h', s:l.s, sayfa:pi});
+        return;
+      }
+      const girinti = l.x - solX > govH*0.8 && l.x - solX < p.W*0.25;
+      const bosluk = once && (once.y - l.y) > satirAra*1.45;
+      const oncekiBitti = !once ? false : /[.!?…"”»:]$/.test(once.s) && (once.xs < (p.W - solX)*0.9 || girinti);
+      const diyalog = /^[–—-]\s/.test(l.s) && par && /[.!?…"”»]$/.test(par.s);
+      if(!par || girinti || bosluk || diyalog || (oncekiBitti && once && once.xs < p.W*0.72)) { bitir(); par={t:'p', s:l.s, sayfa:pi}; }
+      else if(/[A-Za-zÇĞİÖŞÜçğıöşü]-$/.test(par.s) && /^[a-zçğıöşü]/.test(l.s)) par.s = par.s.slice(0,-1) + l.s;  // hece bölme
+      else par.s += ' ' + l.s;
+    });
+    // sayfa sonunda paragraf cümle ortasında bitiyorsa sonraki sayfaya devam eder
+    if(par && /[.!?…"”»]$/.test(par.s) && L.length && L[L.length-1].xs < p.W*0.72) bitir();
+  });
+  bitir();
+  // çok fazla "başlık" bulunduysa (yanlış tespit) sadece belirgin olanları tut
+  let basliklar = bloklar.filter(b=>b.t==='h');
+  if(basliklar.length > Math.max(60, N/2)) bloklar.forEach(b=>{ if(b.t==='h' && !BASLIK_RE.test(b.s.split(' · ')[0])) b.t='p'; });
+  const ad = (metaBaslik && !/^(microsoft|untitled|adsız|about:)|\.(docx?|pdf)$/i.test(metaBaslik) ? metaBaslik : '') ;
+  return {bloklar: bloklar.map(b=>({t:b.t, s:b.s})), ad, sayfa:N};
+}
+
+/* ---------- kitap yükleme ---------- */
+let kitap=null, notlar=[];
+async function dosyaAl(f){
+  if(!f) return;
+  if(!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)){ $('#hata').textContent='Bu dosya PDF değil. .pdf uzantılı dosyayı seçin.'; return; }
+  $('#hata').textContent=''; $('#drop').hidden=true; $('#isleniyor').hidden=false;
+  try{
+    const ham = await pdfOku(f);
+    $('#durum').textContent='Paragraflar ve bölümler düzenleniyor…'; $('#barI').style.width='95%';
+    const k = kitapKur(ham);
+    if(k.bloklar.filter(b=>b.t==='p').length < 5) throw new Error('metin yok');
+    k.ad = k.ad || f.name.replace(/\.pdf$/i,'').replace(/[-_]+/g,' ').replace(/^\d+\s*/,'').trim();
+    k.id = Date.now().toString(36);
+    await kv('put','kitap',k); await kv('put','notlar',[]); localStorage.removeItem('oo_konum');
+    $('#barI').style.width='100%';
+    ac(k, []);
+  }catch(e){
+    console.error(e);
+    $('#drop').hidden=false; $('#isleniyor').hidden=true;
+    $('#hata').textContent = e.message==='metin yok' ? 'Bu PDF taranmış resimlerden oluşuyor, içinde okunabilir yazı yok. Metin içeren bir PDF seçin.' : 'Dosya açılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.';
+  }
+}
+$('#dosya').onchange = e => dosyaAl(e.target.files[0]);
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>dosyaAl(e.dataTransfer.files[0]));
+
+/* ---------- okuyucu ---------- */
+let toplamUzun=0, kumulatif=[];
+function ac(k, n){
+  kitap=k; notlar=n||[];
+  $('#start').hidden=true; $('#okuyucu').hidden=false;
+  $('#kAd').textContent=k.ad; $('#cAd').textContent=k.ad; document.title=k.ad+' · Okuma Odası';
+  let t=0; kumulatif=k.bloklar.map(b=>{ const o=t; t+=b.s.length; return o; }); toplamUzun=t;
+  let ilkP=true;
+  $('#metin').innerHTML = k.bloklar.map((b,i)=>{ if(b.t==='h'){ ilkP=true; return `<h2 data-i="${i}">${esc(b.s)}</h2>`; }
+    const c = ilkP ? ' class="ilk"' : ''; ilkP=false; return `<p data-i="${i}"${c}>${esc(b.s)}</p>`; }).join('') + '<p class="son">Kitabın sonu</p>';
+  notlar.forEach(n=>isaretle(n.i));
+  icindekilerCiz();
+  const kon = +(localStorage.getItem('oo_konum')||0);
+  requestAnimationFrame(()=>{ git(kon,false); ilerleme(); });
+}
+const blokEl = i => $('#metin').querySelector(`[data-i="${i}"]`);
+function git(i, yumusak=true){ const el=blokEl(i); if(!el) return; const y=el.getBoundingClientRect().top+scrollY-($('#top').offsetHeight+16); scrollTo({top:Math.max(0,y),behavior:yumusak?'smooth':'auto'}); }
+function konumAl(){
+  const ust=$('#top').offsetHeight+8, els=$('#metin').children;
+  let lo=0, hi=els.length-2; // ikili arama: ekranın üstündeki ilk blok
+  while(lo<hi){ const m=(lo+hi)>>1; if(els[m].getBoundingClientRect().bottom < ust) lo=m+1; else hi=m; }
+  return +(els[lo]?.dataset.i||0);
+}
+const yuzde = i => toplamUzun ? Math.round(kumulatif[i]/toplamUzun*100) : 0;
+function mevcutBolum(i){ for(let j=i;j>=0;j--) if(kitap.bloklar[j].t==='h') return j; return -1; }
+let sonY=0, ilerSira=null;
+function ilerleme(){
+  if(!kitap) return;
+  const i=konumAl(), oran = scrollY / Math.max(1, document.documentElement.scrollHeight-innerHeight);
+  $('#progI').style.width=(Math.min(1,oran)*100)+'%';
+  const b=mevcutBolum(i);
+  $('#kYer').textContent = (b>=0 ? kitap.bloklar[b].s+' · ' : '') + '%'+Math.round(Math.min(1,oran)*100);
+  localStorage.setItem('oo_konum', i);
+}
+addEventListener('scroll',()=>{
+  const y=scrollY; $('#top').classList.toggle('gizli', y>sonY+4 && y>200); if(y<sonY-4) $('#top').classList.remove('gizli'); sonY=y;
+  cancelAnimationFrame(ilerSira); ilerSira=requestAnimationFrame(ilerleme);
+},{passive:true});
+
+/* ---------- çekmece ---------- */
+function cekmeceAc(s){
+  $('#cekmece').hidden=false; $('#perde').hidden=false;
+  $$('.sekmeler button').forEach(b=>b.setAttribute('aria-selected', b.dataset.s===s));
+  $$('.govde [data-p]').forEach(d=>d.hidden=d.dataset.p!==s);
+  if(s==='icindekiler') icindekilerCiz(); if(s==='notlar') notlarCiz();
+  if(s==='ara') setTimeout(()=>$('#araQ').focus(),50);
+  if(s==='icindekiler') setTimeout(()=>$('#icList .simdi')?.scrollIntoView({block:'center'}),30);
+}
+const kapat = () => { $('#cekmece').hidden=true; $('#perde').hidden=true; };
+$$('[data-ac]').forEach(b=>b.onclick=()=>cekmeceAc(b.dataset.ac));
+$$('.sekmeler button').forEach(b=>b.onclick=()=>cekmeceAc(b.dataset.s));
+$('#kapat').onclick=kapat; $('#perde').onclick=kapat;
+addEventListener('keydown',e=>{ if(e.key==='Escape') kapat(); });
+
+function icindekilerCiz(){
+  const hs = kitap.bloklar.map((b,i)=>({b,i})).filter(x=>x.b.t==='h');
+  const sim = mevcutBolum(konumAl());
+  if(!hs.length){ // bölüm bulunamadıysa yüzde ile atlama
+    $('#icList').innerHTML = Array.from({length:10},(_,k)=>{ const hedef=kumulatif.findIndex(c=>c>=toplamUzun*k/10); return `<li><button data-git="${Math.max(0,hedef)}">Kitabın %${k*10}'u<span class="yuzde"></span></button></li>`; }).join('')
+      + '<li class="bos">Bu PDF\'te bölüm başlığı bulunamadı.</li>';
+    return;
+  }
+  $('#icList').innerHTML = hs.map(({b,i})=>`<li><button data-git="${i}" class="${i===sim?'simdi':''}">${esc(b.s)}<span class="yuzde">%${yuzde(i)}</span></button></li>`).join('');
+}
+$('#icList').onclick = e => { const b=e.target.closest('[data-git]'); if(b){ kapat(); git(+b.dataset.git); } };
+
+/* ---------- arama ---------- */
+let araSira=null;
+$('#araQ').oninput = () => { clearTimeout(araSira); araSira=setTimeout(ara,200); };
+function ara(){
+  const q=trLow($('#araQ').value.trim());
+  if(q.length<2){ $('#araList').innerHTML=''; $('#araSay').textContent=q?'En az 2 harf yazın.':''; return; }
+  const sonuc=[]; kitap.bloklar.forEach((b,i)=>{ const s=trLow(b.s); let k=s.indexOf(q); if(k>=0) sonuc.push({i,k}); });
+  $('#araSay').textContent = sonuc.length ? `${sonuc.length} yerde geçiyor` : 'Bulunamadı. Farklı bir kelime deneyin.';
+  $('#araList').innerHTML = sonuc.slice(0,200).map(({i,k})=>{ const s=kitap.bloklar[i].s, a=Math.max(0,k-60);
+    return `<li><button data-git="${i}" class="sonuc"><span>${a>0?'…':''}${esc(s.slice(a,k))}<b>${esc(s.slice(k,k+q.length))}</b>${esc(s.slice(k+q.length,k+q.length+80))}…</span><span class="yuzde">%${yuzde(i)}</span></button></li>`; }).join('');
+}
+$('#araList').onclick = e => { const b=e.target.closest('[data-git]'); if(b){ kapat(); git(+b.dataset.git); const el=blokEl(+b.dataset.git); el.animate([{background:'var(--mark)'},{background:'transparent'}],{duration:1600}); } };
+
+/* ---------- altını çizme ve notlar ---------- */
+let secili=null;
+function secimOku(){
+  const sel=getSelection(); if(!sel.rangeCount||sel.isCollapsed) return null;
+  const r=sel.getRangeAt(0), p1=r.startContainer.parentElement?.closest('#metin [data-i]'), p2=r.endContainer.parentElement?.closest('#metin [data-i]');
+  if(!p1||p1!==p2||p1.tagName!=='P') return null;
+  const on=document.createRange(); on.selectNodeContents(p1); on.setEnd(r.startContainer,r.startOffset);
+  const bas=on.toString().length, son=bas+r.toString().length;
+  if(son-bas<2) return null;
+  return {i:+p1.dataset.i, bas, son, metin:r.toString(), rect:r.getBoundingClientRect()};
+}
+function menuGoster(){
+  secili=secimOku(); const m=$('#secmenu');
+  if(!secili){ m.hidden=true; return; }
+  m.hidden=false; const w=m.offsetWidth;
+  m.style.left=Math.min(innerWidth-w-8, Math.max(8, secili.rect.left+secili.rect.width/2-w/2))+'px';
+  m.style.top=(secili.rect.top+scrollY - m.offsetHeight - 8 < scrollY+60 ? secili.rect.bottom+scrollY+8 : secili.rect.top+scrollY-m.offsetHeight-8)+'px';
+}
+document.addEventListener('selectionchange',()=>{ clearTimeout(menuGoster.h); menuGoster.h=setTimeout(menuGoster,250); });
+$('#secmenu').addEventListener('mousedown',e=>e.preventDefault());
+async function notlarKaydet(){ await kv('put','notlar',notlar); }
+function isaretle(i){
+  const el=blokEl(i); if(!el) return; const s=kitap.bloklar[i].s;
+  const ns=notlar.filter(n=>n.i===i).sort((a,b)=>a.bas-b.bas); let h='', k=0;
+  ns.forEach(n=>{ if(n.bas<k) return; h+=esc(s.slice(k,n.bas))+`<mark data-n="${n.id}" class="${n.not?'not':''}" title="${esc(n.not||'')}">${esc(s.slice(n.bas,n.son))}</mark>`; k=n.son; });
+  el.innerHTML=h+esc(s.slice(k));
+}
+async function cizgiEkle(not){
+  if(!secili) return; const n={id:Date.now().toString(36),i:secili.i,bas:secili.bas,son:secili.son,metin:secili.metin.trim(),not:not||'',t:Date.now()};
+  notlar.push(n); await notlarKaydet(); getSelection().removeAllRanges(); $('#secmenu').hidden=true; isaretle(n.i); secili=null; return n;
+}
+$('#cizBtn').onclick=async()=>{ await cizgiEkle(); toast('Altı çizildi'); };
+let notHedef=null;
+$('#notBtn').onclick=()=>{ notHedef={yeni:{...secili}}; $('#notAlinti').textContent=secili.metin; $('#notMetin').value=''; $('#notDlg').showModal(); $('#notMetin').focus(); };
+$('#notIptal').onclick=()=>$('#notDlg').close();
+$('#notForm').addEventListener('submit',async e=>{
+  const v=$('#notMetin').value.trim();
+  if(notHedef?.yeni){ secili=notHedef.yeni; await cizgiEkle(v); toast('Not kaydedildi'); }
+  else if(notHedef?.id){ const n=notlar.find(x=>x.id===notHedef.id); n.not=v; await notlarKaydet(); isaretle(n.i); notlarCiz(); toast('Not güncellendi'); }
+  notHedef=null;
+});
+$('#metin').addEventListener('click',e=>{ const m=e.target.closest('mark'); if(m && getSelection().isCollapsed) cekmeceAc('notlar'); });
+function notlarCiz(){
+  if(!notlar.length){ $('#notList').innerHTML='<p class="bos">Henüz not yok. Metinde bir yeri seçip "Altını çiz" ya da "Not ekle"ye dokunun.</p>'; return; }
+  $('#notList').innerHTML=[...notlar].sort((a,b)=>a.i-b.i||a.bas-b.bas).map(n=>`<div class="not-kart"><q data-git="${n.i}">${esc(n.metin)}</q>${n.not?`<p>${esc(n.not)}</p>`:''}
+    <div class="alt"><span class="yuzde" style="font-size:var(--fs-12);color:var(--muted)">%${yuzde(n.i)}</span><button data-duz="${n.id}">${n.not?'Notu düzenle':'Not ekle'}</button><button data-sil="${n.id}">Sil</button></div></div>`).join('');
+}
+$('#notList').onclick=async e=>{
+  const g=e.target.closest('[data-git]'), d=e.target.dataset.duz, s=e.target.dataset.sil;
+  if(g){ kapat(); git(+g.dataset.git); }
+  if(d){ const n=notlar.find(x=>x.id===d); notHedef={id:d}; $('#notAlinti').textContent=n.metin; $('#notMetin').value=n.not; $('#notDlg').showModal(); }
+  if(s){ const n=notlar.find(x=>x.id===s); notlar=notlar.filter(x=>x.id!==s); await notlarKaydet(); isaretle(n.i); notlarCiz(); toast('Silindi'); }
+};
+
+/* ---------- kitap değiştir ---------- */
+$('#degistir').onclick=async()=>{
+  if(!confirm('Bu kitap, kaldığınız yer ve notlarınız bu cihazdan silinsin mi?')) return;
+  await kv('del','kitap'); await kv('del','notlar'); localStorage.removeItem('oo_konum'); location.reload();
+};
+
+/* ---------- başlat ---------- */
+(async()=>{
+  try{ const k=await kv('get','kitap'); if(k){ ac(k, await kv('get','notlar')||[]); return; } }catch(e){ console.error(e); }
+  $('#start').hidden=false;
+})();
+</script>
+</body>
+</html>
